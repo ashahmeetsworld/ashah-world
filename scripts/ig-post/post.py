@@ -1,4 +1,6 @@
-"""Instagram posting robot v2.0 (GitHub Actions, no Claude needed). 28 Nov 2026.
+"""Instagram posting robot v2.1 (GitHub Actions, no Claude needed). 29 Nov 2026.
+v2.1: a slot can name its own media branch (third item in slots.json), a folder holding reel.mp4 +
+cover.jpg posts as a reel, and a comment.txt in the folder goes up as the first comment.
 GitHub's own timer started this robot only every 6 to 10 hours (reel4 was missed on 27 Nov), so
 the robot now keeps its own clock: each run posts anything due (catching up slots up to 7 days
 late), then stays awake and posts the next slot on the minute if it is within the next ~5.5 hours,
@@ -14,8 +16,17 @@ T = os.environ["IG_ACCESS_TOKEN"]
 DRY = bool(os.environ.get("DRY_RUN"))
 ONLY = os.environ.get("ONLY", "").strip()  # manual run: post this one folder now
 B = "https://graph.instagram.com/v26.0" if T.startswith("IG") else "https://graph.facebook.com/v26.0"
-BRANCH = "nov-orbit-swap"
-RAW = f"https://raw.githubusercontent.com/ashahmeetsworld/ashah-world/{BRANCH}/"
+BRANCH = "nov-orbit-swap"  # default media branch; a slot can name another one
+RAW0 = "https://raw.githubusercontent.com/ashahmeetsworld/ashah-world/"
+FOLDER_BRANCH = {}  # filled from slots.json
+
+
+def br(f):
+    return FOLDER_BRANCH.get(f, BRANCH)
+
+
+def raw(f):
+    return RAW0 + br(f) + "/"
 GH = "https://api.github.com/repos/ashahmeetsworld/ashah-world/contents/"
 U = "17841443383606084"  # @ashah.world
 
@@ -47,8 +58,8 @@ def key(s):
 
 def caption(f):
     if f.startswith("reel"):
-        return get(RAW + f"reels/reel{f[4:]}-caption.txt").strip()
-    return get(RAW + f + "/caption.txt").strip()
+        return get(raw(f) + f"reels/reel{f[4:]}-caption.txt").strip()
+    return get(raw(f) + f + "/caption.txt").strip()
 
 
 def wait(i):
@@ -63,13 +74,19 @@ def wait(i):
 
 
 def publish(f, cap, when):
+    RAW = raw(f)
+    names = [] if f.startswith("reel") else sorted(
+        x["name"] for x in json.loads(get(GH + f + "?ref=" + br(f), auth=True)))
     if f.startswith("reel"):
         n = f[4:]
         c = api("POST", f"{U}/media", media_type="REELS", video_url=RAW + f"reels/reel{n}.mp4",
                 cover_url=RAW + f"reels/reel{n}-cover.jpg", caption=cap, share_to_feed="true")["id"]
         wait(c)
+    elif "reel.mp4" in names:
+        c = api("POST", f"{U}/media", media_type="REELS", video_url=RAW + f + "/reel.mp4",
+                cover_url=RAW + f + "/cover.jpg", caption=cap, share_to_feed="true")["id"]
+        wait(c)
     else:
-        names = sorted(x["name"] for x in json.loads(get(GH + f + "?ref=" + BRANCH, auth=True)))
         media = [x for x in names if x[:2].isdigit() and x.endswith((".mp4", ".jpg"))]
         try:
             tags = json.loads(get(RAW + f + "/tags.json")) if "tags.json" in names else {}
@@ -100,7 +117,14 @@ def publish(f, cap, when):
     if link and not ONLY:
         return f"skipped, a post went live while this was being built {link}"
     p = api("POST", f"{U}/media_publish", creation_id=c)["id"]
-    return "published " + api("GET", p, fields="permalink")["permalink"]
+    out = "published " + api("GET", p, fields="permalink")["permalink"]
+    if "comment.txt" in names:
+        try:
+            api("POST", f"{p}/comments", message=get(RAW + f + "/comment.txt").strip())
+            out += " + first comment"
+        except Exception as e:
+            out += f" (first comment failed: {e})"
+    return out
 
 
 S = json.load(open(os.path.join(HERE, "slots.json")))
@@ -110,7 +134,8 @@ CATCH_UP = dt.timedelta(days=7)          # a missed slot still goes out up to 7 
 AWAKE = dt.timedelta(hours=5, minutes=30)  # how long one run stays awake waiting for the next slot
 EARLY = dt.timedelta(minutes=15)
 posted = json.load(open(os.path.join(HERE, "posted.json")))
-SLOTS = sorted((dt.datetime.strptime(t, "%Y-%m-%d %H:%M").replace(tzinfo=tz), f) for f, t in S["slots"])
+SLOTS = sorted((dt.datetime.strptime(s[1], "%Y-%m-%d %H:%M").replace(tzinfo=tz), s[0]) for s in S["slots"])
+FOLDER_BRANCH.update({s[0]: s[2] for s in S["slots"] if len(s) > 2})
 
 
 def slot_done(f, when, recent, cap=None):
@@ -160,7 +185,7 @@ def handle(f, when):
     cap = caption(f)
     if "orbit" in cap.lower():
         # Orbit is off every touchpoint (6 Nov 2026): never post a caption that still mentions it
-        print(f"{f} ({t}): HELD, caption on {BRANCH} still mentions Orbit")
+        print(f"{f} ({t}): HELD, caption on {br(f)} still mentions Orbit")
         return True
     link = slot_done(f, when, recent_posts(), cap)
     if link:
@@ -196,7 +221,7 @@ def due_now(now):
 
 failed = False
 started = dt.datetime.now(tz)
-print(f"{started:%a %d %b %H:%M} Melbourne: robot v2.0 awake")
+print(f"{started:%a %d %b %H:%M} Melbourne: robot v2.1 awake")
 for w, f in due_now(started):
     failed |= handle(f, w)
 if not ONLY:
