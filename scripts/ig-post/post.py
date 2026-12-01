@@ -1,8 +1,10 @@
-"""Instagram posting robot v2.2 (GitHub Actions, no Claude needed). 29 Nov 2026.
+"""Instagram posting robot v2.3 (GitHub Actions, no Claude needed). 29 Nov 2026.
 v2.1: a slot can name its own media branch (third item in slots.json), a folder holding reel.mp4 +
 cover.jpg posts as a reel.
 v2.2 (1 Dec 2026): no comments, ever, and a caption holding a web link is not posted. On Instagram
 every CTA points to the link in bio.
+v2.3 (1 Dec 2026): a file in scripts/ig-post/override/<folder>/ (caption.txt or a slide) wins over the
+media branch copy, so a fixed caption or slide goes out without touching the media branch.
 GitHub's own timer started this robot only every 6 to 10 hours (reel4 was missed on 27 Nov), so
 the robot now keeps its own clock: each run posts anything due (catching up slots up to 7 days
 late), then stays awake and posts the next slot on the minute if it is within the next ~5.5 hours,
@@ -29,6 +31,16 @@ def br(f):
 
 def raw(f):
     return RAW0 + br(f) + "/"
+
+
+OV = os.path.join(HERE, "override")  # v2.3: fixed copies on main win over the media branch
+
+
+def mu(f, x):
+    """Public address of one media file: the override on main if there is one, else the media branch."""
+    if os.path.exists(os.path.join(OV, f, x)):
+        return RAW0 + "main/scripts/ig-post/override/" + f + "/" + x
+    return raw(f) + f + "/" + x
 GH = "https://api.github.com/repos/ashahmeetsworld/ashah-world/contents/"
 U = "17841443383606084"  # @ashah.world
 
@@ -59,6 +71,9 @@ def key(s):
 
 
 def caption(f):
+    o = os.path.join(OV, f, "caption.txt")
+    if os.path.exists(o):
+        return open(o).read().strip()
     if f.startswith("reel"):
         return get(raw(f) + f"reels/reel{f[4:]}-caption.txt").strip()
     return get(raw(f) + f + "/caption.txt").strip()
@@ -97,16 +112,16 @@ def publish(f, cap, when):
         kids = []
         for x in media:
             if x.endswith(".mp4"):
-                r = api("POST", f"{U}/media", media_type="VIDEO", video_url=RAW + f + "/" + x, is_carousel_item="true")
+                r = api("POST", f"{U}/media", media_type="VIDEO", video_url=mu(f, x), is_carousel_item="true")
             elif x in tags:
                 ut = json.dumps([{"username": u, "x": 0.5, "y": 0.55} for u in tags[x]])
                 try:
-                    r = api("POST", f"{U}/media", image_url=RAW + f + "/" + x, is_carousel_item="true", user_tags=ut)
+                    r = api("POST", f"{U}/media", image_url=mu(f, x), is_carousel_item="true", user_tags=ut)
                 except Exception:
                     print("tag failed, posting", x, "without tag")
-                    r = api("POST", f"{U}/media", image_url=RAW + f + "/" + x, is_carousel_item="true")
+                    r = api("POST", f"{U}/media", image_url=mu(f, x), is_carousel_item="true")
             else:
-                r = api("POST", f"{U}/media", image_url=RAW + f + "/" + x, is_carousel_item="true")
+                r = api("POST", f"{U}/media", image_url=mu(f, x), is_carousel_item="true")
             kids.append(r["id"])
             print(" ", x, r["id"])
         for k in kids:
