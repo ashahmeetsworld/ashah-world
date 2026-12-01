@@ -1,6 +1,8 @@
-"""Instagram posting robot v2.1 (GitHub Actions, no Claude needed). 29 Nov 2026.
+"""Instagram posting robot v2.2 (GitHub Actions, no Claude needed). 29 Nov 2026.
 v2.1: a slot can name its own media branch (third item in slots.json), a folder holding reel.mp4 +
-cover.jpg posts as a reel, and a comment.txt in the folder goes up as the first comment.
+cover.jpg posts as a reel.
+v2.2 (1 Dec 2026): no comments, ever, and a caption holding a web link is not posted. On Instagram
+every CTA points to the link in bio.
 GitHub's own timer started this robot only every 6 to 10 hours (reel4 was missed on 27 Nov), so
 the robot now keeps its own clock: each run posts anything due (catching up slots up to 7 days
 late), then stays awake and posts the next slot on the minute if it is within the next ~5.5 hours,
@@ -8,7 +10,7 @@ then starts the next run itself. The GitHub timer stays on only to restart the c
 Never double-posts: a slot is skipped if posted.json has it, Instagram already has its caption, or
 any post went up between this slot's time and the next slot's time. Checked again right before
 publishing. Env: IG_ACCESS_TOKEN (repo secret). DRY_RUN=1 builds containers but never publishes."""
-import os, sys, json, time, datetime as dt, urllib.parse, urllib.request
+import os, re, sys, json, time, datetime as dt, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -118,12 +120,8 @@ def publish(f, cap, when):
         return f"skipped, a post went live while this was being built {link}"
     p = api("POST", f"{U}/media_publish", creation_id=c)["id"]
     out = "published " + api("GET", p, fields="permalink")["permalink"]
-    if "comment.txt" in names:
-        try:
-            api("POST", f"{p}/comments", message=get(RAW + f + "/comment.txt").strip())
-            out += " + first comment"
-        except Exception as e:
-            out += f" (first comment failed: {e})"
+    # v2.2: the robot never posts comments. On Instagram every CTA points to the link in bio
+    # (Ashah, 1 Dec 2026). A comment.txt in a folder is ignored.
     return out
 
 
@@ -186,6 +184,10 @@ def handle(f, when):
     if "orbit" in cap.lower():
         # Orbit is off every touchpoint (6 Nov 2026): never post a caption that still mentions it
         print(f"{f} ({t}): HELD, caption on {br(f)} still mentions Orbit")
+        return True
+    if re.search(r"https?://|www\.|\.(io|com|world|au)/", cap, re.I):
+        # Instagram links live in the bio only (1 Dec 2026): never post a caption holding a web link
+        print(f"{f} ({t}): HELD, caption on {br(f)} holds a web link; point it to the link in bio")
         return True
     link = slot_done(f, when, recent_posts(), cap)
     if link:
