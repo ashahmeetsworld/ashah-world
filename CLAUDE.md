@@ -130,3 +130,8 @@ The site is currently a personal brand and portfolio. The paid offer is archived
 
 ## Orbit page removed (23 Nov 2026)
 Ashah: "/orbit page should be removed altogether." `/orbit/` now redirects home (`src/pages/orbit.astro`, like Passage). The old page source, its built HTML and the sample hub (`hub-demo.html`) are kept in `archive/orbit/`. The Orbit pairing section on `/lucid/` is gone too. `public/os/` downloads stay, because links in emails already sent still point at them.
+
+## Home refresh (4 Dec 2026, Ashah)
+- Order: hero > "Step into the world." ventures > Fresh from the world > The work > Resources (`#tools`) > the Session. The work is injected before `#tools` by `index.astro`.
+- The door section no longer has the Letters sign-up: three small venture tabs (Relative Minds, Sol Mafia, Lucid Studios, `.vts` in `home.html`) link to each venture's site. Call them ventures, never houses.
+- The nav floats (fixed, dark glass after 40px of scroll). Resources, The Work and Book A Session scroll to `#tools`, `#work`, `#session`; each section links on to its page (All resources →, All work →, See how the Session works →).
