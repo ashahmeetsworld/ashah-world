@@ -1,4 +1,8 @@
-"""Instagram posting robot v2.3 (GitHub Actions, no Claude needed). 29 Nov 2026.
+"""Instagram posting robot v2.4 (GitHub Actions, no Claude needed). 29 Nov 2026.
+v2.4 (8 Dec 2026, Ashah's rule): once a slot is posted it is NEVER posted again, whatever Instagram
+shows. Removing or archiving a post is his call. posted.json is the only record: the robot writes each
+slot into it the moment it publishes, and nothing ever clears it. A post missing from Instagram never
+starts a catch-up. (v2.3 only checked Instagram, so ig-04 went up again on 8 Dec after he archived it.)
 v2.1: a slot can name its own media branch (third item in slots.json), a folder holding reel.mp4 +
 cover.jpg posts as a reel.
 v2.2 (1 Dec 2026): no comments, ever, and a caption holding a web link is not posted. On Instagram
@@ -9,7 +13,7 @@ GitHub's own timer started this robot only every 6 to 10 hours (reel4 was missed
 the robot now keeps its own clock: each run posts anything due (catching up slots up to 7 days
 late), then stays awake and posts the next slot on the minute if it is within the next ~5.5 hours,
 then starts the next run itself. The GitHub timer stays on only to restart the chain if it breaks.
-Never double-posts: a slot is skipped if posted.json has it, Instagram already has its caption, or
+Never double-posts: a slot is skipped if posted.json has it (the only record that counts), Instagram already has its caption, or
 any post went up between this slot's time and the next slot's time. Checked again right before
 publishing. Env: IG_ACCESS_TOKEN (repo secret). DRY_RUN=1 builds containers but never publishes."""
 import os, re, sys, json, time, datetime as dt, urllib.parse, urllib.request
@@ -134,7 +138,9 @@ def publish(f, cap, when):
     if link and not ONLY:
         return f"skipped, a post went live while this was being built {link}"
     p = api("POST", f"{U}/media_publish", creation_id=c)["id"]
-    out = "published " + api("GET", p, fields="permalink")["permalink"]
+    url = api("GET", p, fields="permalink")["permalink"]
+    record(f, url)  # v2.4: written straight away, so this slot can never go out again
+    out = "published " + url
     # v2.2: the robot never posts comments. On Instagram every CTA points to the link in bio
     # (Ashah, 1 Dec 2026). A comment.txt in a folder is ignored.
     return out
@@ -216,6 +222,32 @@ def handle(f, when):
         return True
 
 
+def record(f, url):
+    """v2.4: add this slot to posted.json on main for good. Never removes anything."""
+    posted[f] = url
+    api_gh = GH + "scripts/ig-post/posted.json"
+    hdr = {"Authorization": "Bearer " + os.environ.get("GITHUB_TOKEN", ""), "Accept": "application/vnd.github+json"}
+    for n in range(5):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(api_gh + "?ref=main", headers=hdr), timeout=60) as r:
+                cur = json.load(r)
+            import base64
+            live = json.loads(base64.b64decode(cur["content"]).decode())
+            live.setdefault(f, url)
+            body = json.dumps({"message": f"IG robot: {f} posted, never post again [skip ci]", "branch": "main",
+                               "sha": cur["sha"], "content": base64.b64encode(
+                                   (json.dumps(live, indent=1) + "\n").encode()).decode()}).encode()
+            urllib.request.urlopen(urllib.request.Request(api_gh, data=body, method="PUT", headers=hdr), timeout=60).read()
+            print(f"{f}: saved to posted.json")
+            return
+        except Exception as e:
+            print(f"{f}: posted.json save try {n + 1} failed: {e}")
+            time.sleep(10)
+    # Could not save: stop the whole chain loudly rather than risk this slot ever going out again.
+    print(f"STOP: {f} is live at {url} but posted.json could not be saved. Add it by hand, then restart the robot.")
+    os._exit(1)
+
+
 def relay():
     """Start the next robot run (workflow_dispatch is allowed with the job's own GITHUB_TOKEN)."""
     req = urllib.request.Request(
@@ -238,7 +270,7 @@ def due_now(now):
 
 failed = False
 started = dt.datetime.now(tz)
-print(f"{started:%a %d %b %H:%M} Melbourne: robot v2.1 awake")
+print(f"{started:%a %d %b %H:%M} Melbourne: robot v2.4 awake")
 for w, f in due_now(started):
     failed |= handle(f, w)
 if not ONLY:

@@ -3,7 +3,7 @@ name: Instagram posting robot
 # Publishes each scheduled Instagram post on time with the Meta API.
 # Runs on GitHub's servers, so it works with no Claude usage and the PC off.
 # Schedule: scripts/ig-post/slots.json (Melbourne time). Already-live slots: scripts/ig-post/posted.json. Media and captions: branch nov-orbit-swap.
-# It checks Instagram first, so a post that is already live is never posted twice.
+# Once a slot is in posted.json it is never posted again, even if the post is removed or archived on Instagram (v2.4).
 # v2.0 (28 Nov 2026): stays awake up to 5.5 h and posts each slot on the minute, catches up missed
 # slots up to 7 days late, then starts the next run itself. Public repo, so the minutes are free.
 on:
@@ -24,7 +24,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write # v2.4: the robot writes each posted slot into posted.json, so it never posts it again
   actions: write # lets each run start the next one, so posting never waits on GitHub's timer
 
 concurrency:
