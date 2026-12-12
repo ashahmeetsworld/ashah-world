@@ -4,7 +4,7 @@ His rework of the Apply form, borrowing from prep look C, fitted to the free Bra
 so a friend gets credit) and the prep form that follows a booking (Apply asks about fit; the prep form asks for the numbers).
 Writes apply.html. The head and base styles come from apply-head.html (the v1.1 form's, snapshot 23 Nov 2026).
 Answers go where the live form already sends them (read back from apply.html), unless APPLY_ENDPOINTS (comma-separated) is set.
-The Control Room /apply route only keeps the fields it knows, so the new answers are folded into those for it (see CR below).
+# (12 Dec 2026: the old Control Room /apply route was deleted; the form now sends to the Outlook inbox only. The CR field-folding below stays harmless.)
 python3 src/session/apply_v2.py src/session"""
 import os, sys, json, re
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'src/session'
