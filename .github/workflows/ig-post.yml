@@ -28,7 +28,7 @@ permissions:
   actions: write # lets each run start the next one, so posting never waits on GitHub's timer
 
 concurrency:
-  group: ig-post
+  group: ig-post-v2 # 14 Dec 2026: fresh queue, the old one froze a run
   cancel-in-progress: false
 
 jobs:
