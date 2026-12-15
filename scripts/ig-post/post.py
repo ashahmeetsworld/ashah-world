@@ -1,4 +1,6 @@
-"""Instagram posting robot v2.4 (GitHub Actions, no Claude needed). 29 Nov 2026.
+"""Instagram posting robot v2.5 (GitHub Actions, no Claude needed). 29 Nov 2026.
+v2.5 (15 Dec 2026): if Instagram answers the publish with an error, the robot looks for the post and,
+if it is live, still writes it to posted.json (ig-14 went live after a 500 and was never recorded).
 v2.4 (8 Dec 2026, Ashah's rule): once a slot is posted it is NEVER posted again, whatever Instagram
 shows. Removing or archiving a post is his call. posted.json is the only record: the robot writes each
 slot into it the moment it publishes, and nothing ever clears it. A post missing from Instagram never
@@ -137,8 +139,20 @@ def publish(f, cap, when):
     link = slot_done(f, when, recent_posts(), cap)  # last check right before going live
     if link and not ONLY:
         return f"skipped, a post went live while this was being built {link}"
-    p = api("POST", f"{U}/media_publish", creation_id=c)["id"]
-    url = api("GET", p, fields="permalink")["permalink"]
+    try:
+        p = api("POST", f"{U}/media_publish", creation_id=c)["id"]
+        url = api("GET", p, fields="permalink")["permalink"]
+    except Exception:
+        # v2.5 (15 Dec 2026): Instagram can answer with an error yet still publish (ig-14).
+        # Look for the post before calling it a failure, so posted.json is never skipped.
+        url = None
+        for _ in range(6):
+            time.sleep(20)
+            url = find_live(cap)
+            if url:
+                break
+        if not url:
+            raise
     record(f, url)  # v2.4: written straight away, so this slot can never go out again
     out = "published " + url
     # v2.2: the robot never posts comments. On Instagram every CTA points to the link in bio
@@ -190,6 +204,14 @@ def all_captions():
     return _caps
 
 
+def find_live(cap):
+    """Permalink of a live post with this caption, or None."""
+    for m in recent_posts():
+        if key(m.get("caption") or "") == key(cap):
+            return m.get("permalink")
+    return None
+
+
 def recent_posts():
     return api("GET", f"{U}/media", fields="caption,permalink,timestamp", limit=40).get("data", [])
 
@@ -212,6 +234,8 @@ def handle(f, when):
         return True
     link = slot_done(f, when, recent_posts(), cap)
     if link:
+        if f not in posted and find_live(cap):
+            record(f, link)  # v2.5: live but never recorded (an earlier run hit an error): record it now
         print(f"{f} ({t}): already live {link}")
         return False
     try:
@@ -270,7 +294,7 @@ def due_now(now):
 
 failed = False
 started = dt.datetime.now(tz)
-print(f"{started:%a %d %b %H:%M} Melbourne: robot v2.4 awake")
+print(f"{started:%a %d %b %H:%M} Melbourne: robot v2.5 awake")
 for w, f in due_now(started):
     failed |= handle(f, w)
 if not ONLY:
