@@ -29,7 +29,7 @@ The site is currently a personal brand and portfolio. The paid offer is archived
 - Home page thesis, opportunity and offer sections: `SHOW_OFFER = false` in `src/pages/index.astro`. Set it to `true` to restore them (section numbers adjust automatically).
 - Nav and footer links to Ubiquity are commented out in `Header.astro` and `Footer.astro`.
 - Booking link: moved to `archivedBookingUrl` in `src/data/site.json` (`bookingUrl` is empty, so it's hidden).
-- CTA rule ("give first"): the main ask is the newsletter or this month's free resource; the second is "say hello" or a question. No "book a call" until the offer relaunches.
+- CTA rule ("give first"): the main ask is the newsletter; the second is "say hello" or a question. No "book a call" until the offer relaunches.
 - Community page: hidden 17 Oct 2026. The page is kept as `src/pages/_community.astro` (the underscore stops Astro building it). Rename it back to `community.astro` and restore the footer link to republish.
 
 ## Home page (17 Oct 2026)
@@ -94,10 +94,9 @@ The site is currently a personal brand and portfolio. The paid offer is archived
 - The zip's `04 Hub demo.html` is a copy of `hub.html`: refresh it on every hub release.
 
 ## New home page (17 Nov 2026)
-- Home is now one long page with no header, footer or nav (Ashah: people scroll the page and click through from each section). Order: hero > "Step into the world." door sign-up > free tools library > Worlds I've built > the Session (lighthouse scene).
+- Home is now one long page with no header, footer or nav (Ashah: people scroll the page and click through from each section). Order: see Home refresh below.
 - Source: `src/home/home.html` (standalone page; `__BASE__` = base path, `__SITE__` = site origin), rendered by `src/pages/index.astro`. Assets in `public/home/` (`door.js` is a port of `Door.astro`; `scenes.js` draws the lighthouse and the pop-up sky). Mock-up source and renders: Claude project files `website-v2/mockups-v1.1/`.
 - Old home kept as `src/pages/_home-v1.astro`. To restore: delete `index.astro`, rename `_home-v1.astro` back.
-- Not wired yet (dead on purpose, Ashah's call): the six tool cards, `/session/` (Session page + screening form still to build).
 - Letters sign-up (18 Nov 2026): the door box and the pop-up (`[data-signup]` in `home.html`) post to the Brevo form "Letters sign-up (home page)" (double opt-in, confirm email "Open the door", list "Letters from the world"). Confirming lands on `/?joined=1`, which sets `amw-letters` joined. The confirmed contact starts the Brevo automation "A·M·W Welcome flow". Email hero images live in `public/email/welcome/` (sent emails point at them: never rename or delete).
 - Letters pop-up rules (`amw-letters` in localStorage): never after sign-up; once a visit at most, about halfway down; after a close it waits 3 visits; after 2 closes it stops.
 - Button gradient (Ashah's): #8FB3F6 > #9EA1FB > #A498FE > #B49AE9, static, never cycling through peach. No small spaced-caps eyebrow labels.
@@ -109,11 +108,9 @@ The site is currently a personal brand and portfolio. The paid offer is archived
 - Each work entry has `category` (its tab) and `glow` (its card's glow colour; empty = skill colour), also in `.pages.yml`.
 - `wip: true` on a work entry shows the "Work in Progress" pill (FREE-pill style): home card (large desktop card = "Work in Progress", small desktop cards and every phone card = "WIP"), the /work/ reel cover, and the package page hero (`.wip` in `src/work/<house>.html`, also added by gen.py). Set it to `false` when a package is finished.
 - Lucid and Sol Mafia package pages end with a small `.refnote` line under Next / All work: "Some images on this page are Pinterest references for art direction, not official brand assets." (Ashah, 20 Nov 2026; RLTVMNDS has no reference photos, so none there.)
-- Home top right (20 Nov 2026): Resources, The Work and the Book A Session button (same as the work pages' footer), in the `<nav>` of `home.html`. On phone (Ashah's pick B, Centred): A·M·W centred on top, then Resources, The Work and the button on one centred line.
-- `/resources/` (`src/pages/resources/index.astro`, `<Base bare>`): heading "Resources." then the six workbook cards (covers `public/home/wb-*.webp`), each glowing in its workbook's colour. All Resources links point here.
 - Home "The work." tabs turn on their own every 10 s (Ashah, 20 Nov) while the panel is on screen; a tap, click, key or sideways swipe stops it for good.
 - Field Notes card thumbnail (home + /work/) is a wall of the 12 posted Field Notes covers, edge to edge (`public/images/work/field-notes/collage.webp`, 16:9; `collage-panel.webp` for the home panel when it is the only piece on a tab), set in `src/lib/cards.ts` (`CARD_COVER`, `CARD_PANEL`). Only posted covers (`public/images/field-notes/posts/*-1.webp`); the old drafts in `public/images/notes/` are never used, so the cards no longer load the live Instagram cover. The Field Notes entry's own `cover` is untouched.
-- Work pages (`/work/` and `/work/<slug>/`) use `<Base bare>`: no Work / Contact nav at the top and no floating phone nav (the A·M·W mark is the way home); the footer shows Resources (/resources/) and The Work side by side, then a Book A Session button (/session/, his button gradient), plus the social icons. Other pages keep the normal header and footer.
+- Work pages (`/work/` and `/work/<slug>/`) use `<Base bare>`: no Work / Contact nav at the top and no floating phone nav (the A·M·W mark is the way home); the footer shows The Work, then a Book A Session button (/session/, his button gradient), plus the social icons. Other pages keep the normal header and footer.
 
 ## Field Notes page (20 Nov 2026, Ashah's pick: mock-up A "The wall")
 - `/work/field-notes/` renders `src/components/FieldNotesWall.astro` (switched in `src/pages/work/[slug].astro`): same header as `/work/`, tabs All / Instagram / LinkedIn, every post as a sneak peek (hover fades through the first slides), each linking out to the full post. The case-study words below come from `src/content/work/field-notes.md`.
@@ -126,12 +123,15 @@ The site is currently a personal brand and portfolio. The paid offer is archived
 - `/session/apply/` is the Apply form v2.0 (live 23 Nov 2026, Ashah's rework), generated by `src/session/apply_v2.py`. It writes `apply.html` and keeps sending where the live form already sends (read back from `apply.html`; `APPLY_ENDPOINTS` overrides). The head and base styles come from `src/session/apply-head.html` (the v1.1 form's, snapshot), shared with `prep.py`. The Control Room `/apply` route keeps only its own field list, so its copy folds kind into oneline, walk into ready and sentby into src; the inbox email gets every answer as it is. `/session/apply-v2/` redirects to `/session/apply/`.
 - `src/session/build.py` now writes only `session.html`: `python3 src/session/build.py src/session __BASE__`. Never run its old `F()` into `apply.html`.
 - Sessions (Ashah, 23 Nov 2026): free Brand Strategy Session, ten a month, one per brand, "All I ask back is honest feedback." The Season offer is retired: after the Session they walk it on their own with the pack, or with him, month by month.
-- Letters are monthly (the weekly A·M·W letter ended 22 Nov 2026): the home door box and pop-up, the workbook pages and the email sources in `public/email/src/` say "a month". Brevo keeps its own copies of those emails (loaded from these files by htmlUrl), so a wording change needs a refresh in Brevo too, with his OK.
+- Letters are monthly (the weekly A·M·W letter ended 22 Nov 2026): the home door box and pop-up and the email sources in `public/email/src/` say "a month". Brevo keeps its own copies of those emails (loaded from these files by htmlUrl), so a wording change needs a refresh in Brevo too, with his OK.
 
 ## Orbit page removed (23 Nov 2026)
 Ashah: "/orbit page should be removed altogether." `/orbit/` now redirects home (`src/pages/orbit.astro`, like Passage). The old page source, its built HTML and the sample hub (`hub-demo.html`) are kept in `archive/orbit/`. The Orbit pairing section on `/lucid/` is gone too. `public/os/` downloads stay, because links in emails already sent still point at them.
 
 ## Home refresh (4 Dec 2026, Ashah)
-- Order: hero > "Step into the world." ventures > Fresh from the world > The work > Resources (`#tools`) > the Session. The work is injected before `#tools` by `index.astro`.
+- Order: hero > "Step into the world." ventures > Fresh from the world > The work > the Session. The work is injected before `#session` by `index.astro`.
 - The door section no longer has the Letters sign-up: three small venture tabs (Relative Minds, Sol Mafia, Lucid Studios, `.vts` in `home.html`) link to each venture's site. Call them ventures, never houses.
-- The nav floats (fixed, dark glass after 40px of scroll). Resources, The Work and Book A Session scroll to `#tools`, `#work`, `#session`; each section links on to its page (All resources →, All work →, See how the Session works →).
+- The nav floats (fixed, dark glass after 40px of scroll). The Work and Book A Session scroll to `#work`, `#session`; each section links on to its page (All work →, See how the Session works →).
+
+## No Resources on the site (16 Dec 2026, Ashah)
+No free resources or lead magnet on the site for now; he will decide later. `/resources/` and `/resources/<workbook>/` only send people home (links in emails already sent still land). The workbook PDFs in `public/resources/*.pdf` and the email images in `public/email/resources/` stay, because the Brevo emails link to them.
