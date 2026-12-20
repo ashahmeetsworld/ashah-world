@@ -135,3 +135,9 @@ Ashah: "/orbit page should be removed altogether." `/orbit/` now redirects home 
 
 ## No Resources on the site (16 Dec 2026, Ashah)
 No free resources or lead magnet on the site for now; he will decide later. `/resources/` and `/resources/<workbook>/` only send people home (links in emails already sent still land). The workbook PDFs in `public/resources/*.pdf` and the email images in `public/email/resources/` stay, because the Brevo emails link to them.
+
+## Home v3 (live 21 Dec 2026, Ashah)
+- Order: hero (Ashah Meets World above the glowing A·M·W, UVP) > Step into the worlds (doors: Lucid Studios, Relative Minds, Sol Mafia) > Fresh from the world (live Behold feed) > The work (work collection, injected before `#offers` by `index.astro`) > offers (Session, Sprint, Retainer) > close > footer (ventures in their brand colours, socials in orbs).
+- `src/home/home.html` is GENERATED: edit the working page in the Claude project files (`venture-sites-2027/amw-mockups-v3.0/src/gen.py`), then run `src/golive.py <this repo>`; don't hand-edit home.html.
+- Aurora streams: canvases inside each section (scroll with the page), drawn only on screen; they lean toward whatever is hovered. Never a full-screen fixed canvas (it jumped on scroll).
+- Every outbound link carries a UTM (`utm_source=ashah.world&utm_medium=referral&utm_campaign=home&utm_content=<place>`).
