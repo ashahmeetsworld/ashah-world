@@ -97,20 +97,24 @@ nav .mark{font:500 13px 'DM Sans';letter-spacing:.32em}nav .r{display:flex;gap:3
 .pillfree{display:inline-block;border:1px solid rgba(127,216,240,.6);border-radius:30px;padding:6px 16px;font-size:12px;letter-spacing:.2em;margin-bottom:26px;box-shadow:0 0 20px rgba(127,216,240,.2)}
 .stack .sub{margin-top:20px;color:var(--ink2)}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:80px;text-align:left}
-.card{position:relative;overflow:hidden;border-radius:16px;padding:150px 34px 36px;background:linear-gradient(180deg,#0D1226,#090C1A);border:1px solid var(--line);display:flex;flex-direction:column;transition:border-color .6s,box-shadow .6s}
+.card{position:relative;overflow:hidden;border-radius:16px;padding:150px 34px 36px;background:linear-gradient(180deg,#0D1226,#090C1A);border:1px solid var(--line);display:flex;flex-direction:column;transition:border-color .6s,box-shadow .6s,transform .6s cubic-bezier(.2,.7,.2,1)}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(var(--c),.14) 46%,rgba(255,255,255,.18) 50%,rgba(var(--c),.14) 54%,transparent 60%) no-repeat;background-size:300% 100%;background-position:100% 0;mix-blend-mode:screen;opacity:0}
+.card:hover::after{animation:shim 1.6s cubic-bezier(.3,.6,.3,1) forwards}
+@keyframes shim{0%{background-position:100% 0;opacity:0}12%{opacity:1}85%{opacity:1}100%{background-position:0 0;opacity:0}}
+@media (prefers-reduced-motion:reduce){.card:hover::after{animation:none}.card:hover{transform:none}}
 .card .lt{position:absolute;left:0;right:0;top:0;height:200px;pointer-events:none}
 .card .lt::before{content:"";position:absolute;inset:-20px -10% 30px;background:radial-gradient(60% 80% at 50% 0,rgba(var(--c),.55),transparent 70%);filter:blur(18px);transition:opacity .8s;opacity:.7}
 .card .lt i{position:absolute;inset:0 -6% 40px;opacity:.55;transition:opacity .8s,transform 1.2s;
  background:repeating-linear-gradient(90deg,rgba(var(--c),.9) 0 2px,transparent 2px 9px,rgba(var(--c),.45) 9px 11px,transparent 11px 20px);
  -webkit-mask:linear-gradient(180deg,#000,transparent 92%);mask:linear-gradient(180deg,#000,transparent 92%);filter:blur(2px);transform:skewX(-8deg);will-change:transform;animation:curt 10s ease-in-out infinite alternate}
 @keyframes curt{to{transform:skewX(6deg) translateX(3%)}}
-.card:hover{border-color:rgba(var(--c),.45);box-shadow:0 30px 90px -40px rgba(var(--c),.6)}.card:hover .lt i{opacity:1}.card:hover .lt::before{opacity:1}
+.card:hover{transform:scale(1.035);border-color:rgba(var(--c),.7);box-shadow:0 0 0 1px rgba(var(--c),.35),0 0 50px -6px rgba(var(--c),.45),0 40px 120px -30px rgba(var(--c),.85);z-index:2}.card:hover .lt i{opacity:1}.card:hover .lt::before{opacity:1}
 .card h3{position:relative;font-size:46px;line-height:1}
 .card .pr{position:relative;margin-top:18px;font-size:15px;letter-spacing:.05em}.card .pr b{font-weight:500}
 .card p{position:relative;margin-top:16px;color:var(--ink2);flex:1}
 .card .lens{font-size:24px;color:rgb(var(--c))}
 .card .btn,.card .lnk{position:relative;margin-top:28px;align-self:flex-start}.card .lnk{padding:15px 0}
-.truth{margin-top:70px;font-size:42px}.truth em{color:var(--aur)}
+.truth{margin-top:48px;font-size:42px}.truth em{color:var(--aur)}
 .fine{margin-top:12px;color:rgba(246,241,231,.6);font-size:15px}
 /* close + footer (from 1): aurora streams sit and move here (canvas), no white glow */
 .close{min-height:66vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -163,12 +167,12 @@ body.swell .lightwash,body.arrive .lightwash{opacity:1}body.arrive .lightwash{tr
  .hwk .g.on{display:flex}.hwk .cd{flex:0 0 84%;scroll-snap-align:center}.hwk .fr{flex:none;aspect-ratio:16/9}.hwk .big h3{font-size:28px}.hwk .big p{font-size:14px}
  .hwk .more{justify-content:center}
  .cards{grid-template-columns:1fr;gap:16px;margin-top:48px}.card{padding:130px 26px 30px}
- .truth{font-size:30px;margin-top:48px}
+ .truth{font-size:30px;margin-top:32px}
  .close{min-height:80vh}.close .line{font-size:28px}
  footer .foot{flex-direction:column;align-items:center;gap:22px;text-align:center}footer .fm{flex:none}footer .fr{align-items:center;gap:32px}footer .ven{flex-direction:column;align-items:center;gap:12px}footer .v{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-
+</style><style>.tstream{height:48px;margin:0 auto;pointer-events:none}@media(max-width:700px){.tstream{height:32px}}.truth{margin-top:0}
 #work.hwk .wtabs button,.hwk .wtabs button,.hwk .more a,.hwk .fl{font-size:12px!important}
 #work,#offers{scroll-margin-top:90px}
 </style></head><body>
@@ -207,7 +211,7 @@ fit();dots();window.addEventListener('resize',fit);window.addEventListener('load
 var lv=s.querySelectorAll('img[data-live-cover]');if(lv.length&&"https://feeds.behold.so/64XTen6mlvNgtd5yWTZD"){fetch("https://feeds.behold.so/64XTen6mlvNgtd5yWTZD").then(function(r){return r.json()}).then(function(dt){var ps=Array.isArray(dt)?dt:(dt.posts||[]);var end=Date.parse('2026-11-09T00:00:00+11:00');var c=ps.filter(function(p){return p.mediaType==='CAROUSEL_ALBUM'&&!(p.timestamp&&Date.parse(p.timestamp)>=end)})[0];if(!c)return;var k=(c.children&&c.children[0])||c;var src=(k.sizes&&k.sizes.large&&k.sizes.large.mediaUrl)||k.mediaUrl||k.thumbnailUrl;if(!src)return;lv.forEach(function(i){i.src=src;var b=i.parentNode.querySelector('.bl');if(b)b.style.backgroundImage="url('"+src+"')"})}).catch(function(){})}
 })();</script>
 <section class="stack" id="offers"><span class="pillfree">FREE</span><h2 class="ser">Bring me your brand.<br><em>I’ll show you its world.</em></h2><p class="sub">Then the world gets built, and the culture tended.</p>
- <div class="cards"><div class="card k1" data-glow style="--c:127,216,240"><div class="lt"><i></i></div><h3 class="ser">The Session</h3><div class="pr"><b>Free</b> · 45 minutes</div><p><span class="lens ser">Value.</span> Your north star, named in the room: your brand’s value, and chapter one of its book.</p><a class="btn" data-apply data-glow href="__BASE__/contact/">Apply</a></div><div class="card k2" data-glow style="--c:169,150,255"><div class="lt"><i></i></div><h3 class="ser">Sprint</h3><div class="pr">From <b>$1,500</b> a month</div><p><span class="lens ser">World.</span> Preset months, each with its own scope. Your world, built: the asset.</p></div><div class="card k3" data-glow style="--c:111,227,166"><div class="lt"><i></i></div><h3 class="ser">Retainer</h3><div class="pr">From <b>$400</b> a month</div><p><span class="lens ser">Culture.</span> A two-hour strategy session and a 30-minute check-in, every month: the yield.</p></div></div><p class="truth ser">Worlds are the asset. <em>Culture is the yield.</em></p><p class="fine">Ten Sessions a month. When a door fills, the price steps up.</p></section>
+ <div class="cards"><div class="card k1" data-glow style="--c:127,216,240"><div class="lt"><i></i></div><h3 class="ser">The Session</h3><div class="pr"><b>Free</b> · 45 minutes</div><p><span class="lens ser">Value.</span> Your north star, named in the room: your brand’s value, and chapter one of its book.</p><a class="btn" data-apply data-glow href="__BASE__/contact/">Apply</a></div><div class="card k2" data-glow style="--c:169,150,255"><div class="lt"><i></i></div><h3 class="ser">Sprint</h3><div class="pr">From <b>$1,500</b> a month</div><p><span class="lens ser">World.</span> Preset months, each with its own scope. Your world, built: the asset.</p></div><div class="card k3" data-glow style="--c:111,227,166"><div class="lt"><i></i></div><h3 class="ser">Retainer</h3><div class="pr">From <b>$400</b> a month</div><p><span class="lens ser">Culture.</span> A two-hour strategy session and a 30-minute check-in, every month: the yield.</p></div></div><div class="tstream" aria-hidden="true"></div><p class="truth ser">Worlds are the asset. <em>Culture is the yield.</em></p><p class="fine">Ten Sessions a month. When a door fills, the price steps up.</p></section>
 <section class="close"><p class="line ser">Do you know what makes your brand <em>worth wanting?</em></p><h2 class="ser">Find your brand’s<span>north star.</span></h2><p class="cap">Free. Forty-five minutes. You leave with chapter one.</p><a class="btn" data-apply data-glow href="__BASE__/contact/">Apply</a></section>
 </main>
 <footer><div class="foot"><span class="fm">A·M·W · Ashah Meets World</span><div class="fr"><div class="soc"><a href="https://www.instagram.com/ashah.world/?utm_source=ashah.world&utm_medium=referral&utm_campaign=home&utm_content=footer-instagram" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg></a><a href="https://www.youtube.com/@ashahmeetsworld?utm_source=ashah.world&utm_medium=referral&utm_campaign=home&utm_content=footer-youtube" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.3v5.4l4.6-2.7z" fill="currentColor" stroke="none"/></svg></a></div><div class="ven"><a class="v lu" href="https://ashahmeetsworld.github.io/lucid/?utm_source=ashah.world&utm_medium=referral&utm_campaign=home&utm_content=footer-lu" target="_blank" rel="noopener">Lucid Studios</a><a class="v rm" href="https://ashahmeetsworld.github.io/rltvmnds/?utm_source=ashah.world&utm_medium=referral&utm_campaign=home&utm_content=footer-rm" target="_blank" rel="noopener">Relative Minds</a><a class="v sm" href="https://ashahmeetsworld.github.io/sol-mafia/?utm_source=ashah.world&utm_medium=referral&utm_campaign=home&utm_content=footer-sm" target="_blank" rel="noopener">Sol Mafia</a></div></div></div></footer>
@@ -220,17 +224,17 @@ var lv=s.querySelectorAll('img[data-live-cover]');if(lv.length&&"https://feeds.b
 const S=5,PADV=320,COLS=[[111,227,166],[127,216,240],[169,150,255],[143,180,246]];
 const DEF=[['.hero',0.02,-0.10,[0,1],1.0,1.0],['.hero',0.11,0.05,[2,3],0.8,0.8],['.hero',0.92,-0.04,[1,2],0.9,1.2],
  ['.door-sec',0.55,0.03,[2,0],0.6,0.7],['#feed',1.0,-0.05,[1,3],0.6,0.8],['.stack',0.30,0.04,[2,1],0.7,0.9],
- ['.close',0.22,-0.06,[0,1],1.0,1.1],['.close',0.70,0.05,[2,3],0.9,1.0],['.close',0.97,-0.02,[1,2],0.7,0.8]];
+ ['.stack',0,-0.03,[0,1],0.55,1.3,'.tstream'],['.stack',0,0.03,[2,1],0.5,1.1,'.tstream'],['.close',0.22,-0.06,[0,1],1.0,1.1],['.close',0.70,0.05,[2,3],0.9,1.0],['.close',0.97,-0.02,[1,2],0.7,0.8]];
 const probe=document.createElement('canvas').getContext('2d');const CF=('filter' in probe);
 const layers=[];
-DEF.forEach((d,i)=>{const sec=document.querySelector(d[0]);if(!sec)return;let L=layers.find(l=>l.sec===sec);
+DEF.forEach((d,i)=>{const sec=document.querySelector(d[0]);if(!sec)return;const an=d[6]?sec.querySelector(d[6]):null;if(d[6]&&!an)return;let L=layers.find(l=>l.sec===sec);
  if(!L){const cv=document.createElement('canvas');cv.className='au'+(CF?'':' cssblur');sec.prepend(cv);
   const off=document.createElement('canvas');L={sec,cv,cx:cv.getContext('2d'),off,ox:off.getContext('2d'),st:[],vis:false};layers.push(L)}
- L.st.push({f:d[1],tilt:d[2],c:d[3],amp:d[4],w:d[5],ph:i*1.7,e:0})});
+ L.st.push({f:d[1],tilt:d[2],c:d[3],amp:d[4],w:d[5],ph:i*1.7,e:0,an})});
 function layout(){for(const L of layers){const r=L.sec.getBoundingClientRect();L.w=r.width;L.h=r.height+PADV*2;
  L.cv.style.top=(-PADV)+'px';L.cv.style.height=L.h+'px';
  for(const c of [L.cv,L.off]){c.width=Math.ceil(L.w/S);c.height=Math.ceil(L.h/S)}
- for(const s of L.st)s.y=PADV+r.height*s.f}}
+ for(const s of L.st){if(s.an){const a=s.an.getBoundingClientRect();s.y=PADV+a.top-r.top+a.height/2}else s.y=PADV+r.height*s.f}}}
 let rq=0;const relayout=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(layout)};
 addEventListener('resize',relayout);addEventListener('load',relayout);document.fonts&&document.fonts.ready.then(relayout);
 new ResizeObserver(relayout).observe(document.body);layout();
