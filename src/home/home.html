@@ -147,7 +147,9 @@ footer .soc svg{width:22px;height:22px}
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.9s;animation-timing-function:ease-in-out}
 main{transition:filter 1s,opacity 1s}
-body.swell main,body.swell nav,body.swell footer{filter:blur(8px);opacity:.12}
+body.swell main,body.swell nav,body.swell footer{filter:blur(6px) brightness(1.25);opacity:.55}
+.lightwash{position:fixed;inset:0;z-index:35;pointer-events:none;opacity:0;transition:opacity .9s ease;background:radial-gradient(ellipse 80% 70% at 50% 55%,rgba(206,196,255,.62),rgba(169,150,255,.42) 32%,rgba(127,216,240,.26) 58%,rgba(111,227,166,.12) 78%,rgba(5,7,15,0) 100%)}
+body.swell .lightwash,body.arrive .lightwash{opacity:1}body.arrive .lightwash{transition:none}
 @media(max-width:700px){
  :root{--pad:22px;--gap:88px}body{font-size:16px}
  nav{padding:18px 22px}nav .r .lnk{display:none}nav .mark{font-size:14px}.igC .igp:not(.first) .kd{display:none}
@@ -170,7 +172,7 @@ body.swell main,body.swell nav,body.swell footer{filter:blur(8px);opacity:.12}
 #work.hwk .wtabs button,.hwk .wtabs button,.hwk .more a,.hwk .fl{font-size:12px!important}
 #work,#offers{scroll-margin-top:90px}
 </style></head><body>
-<nav><a class="mark" href="__BASE__/">A·M·W</a><div class="r"><a class="lnk" data-glow href="#work">The work</a><a class="btn" data-apply data-glow href="__BASE__/session/apply/">Apply</a></div></nav>
+<div class="lightwash" aria-hidden="true"></div><nav><a class="mark" href="__BASE__/">A·M·W</a><div class="r"><a class="lnk" data-glow href="#work">The work</a><a class="btn" data-apply data-glow href="__BASE__/session/apply/">Apply</a></div></nav>
 <main>
 <section class="hero"><canvas id="stars"></canvas><div class="cloud"></div>
  <div class="name ser">Ashah Meets World</div><div class="mark-big" data-t="A·M·W">A·M·W</div>
@@ -237,7 +239,9 @@ layers.forEach(L=>io.observe(L.cv));
 let mx=-9999,my=-9999,boost=0,swell=0,hovEl=null;
 addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true});document.addEventListener('pointerleave',()=>{mx=my=-9999});
 document.addEventListener('pointerover',e=>{const el=e.target.closest&&e.target.closest('[data-glow],.hwk .cd,.igp');hovEl=el||null},{passive:true});
-document.querySelectorAll('[data-apply]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();document.body.classList.add('swell');const go=b.getAttribute('href');
+// arriving from a swell: start bright, then let the light settle into this page
+if(sessionStorage.getItem('amw-swell')){sessionStorage.removeItem('amw-swell');document.body.classList.add('arrive');requestAnimationFrame(()=>requestAnimationFrame(()=>{document.body.classList.remove('arrive');document.querySelector('.lightwash').style.transition='opacity 1.3s ease'}))}
+document.querySelectorAll('[data-apply]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();document.body.classList.add('swell');try{sessionStorage.setItem('amw-swell','1')}catch(_){}const go=b.getAttribute('href');
  if(go&&go!=='#'){setTimeout(()=>{location.href=go},900)}else{setTimeout(()=>{document.body.classList.remove('swell')},2800)}}));
 addEventListener('pageshow',()=>document.body.classList.remove('swell'));
 const lerp=(a,b,k)=>a+(b-a)*k,ease=(dt,rate)=>1-Math.exp(-dt*rate);

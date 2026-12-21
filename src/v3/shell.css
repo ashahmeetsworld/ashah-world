@@ -33,5 +33,7 @@ footer.v3f .soc a:hover{color:var(--aqua);box-shadow:0 0 22px rgba(127,216,240,.
 footer.v3f .soc svg{width:22px;height:22px}
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.9s;animation-timing-function:ease-in-out}
-body.swell main,body.swell nav.v3n,body.swell footer.v3f{filter:blur(8px);opacity:.12}
+body.swell main,body.swell nav.v3n,body.swell footer.v3f{filter:blur(6px) brightness(1.25);opacity:.55}
+.lightwash{position:fixed;inset:0;z-index:35;pointer-events:none;opacity:0;transition:opacity .9s ease;background:radial-gradient(ellipse 80% 70% at 50% 55%,rgba(206,196,255,.62),rgba(169,150,255,.42) 32%,rgba(127,216,240,.26) 58%,rgba(111,227,166,.12) 78%,rgba(5,7,15,0) 100%)}
+body.swell .lightwash,body.arrive .lightwash{opacity:1}body.arrive .lightwash{transition:none}
 @media(max-width:700px){body.v3{--pad:22px;--gap:88px}nav.v3n{padding:18px 22px}nav.v3n .r .lnk{display:none}nav.v3n .mark{font-size:14px}footer.v3f .foot{flex-direction:column;align-items:center;gap:22px;text-align:center}footer.v3f .fm{flex:none}footer.v3f .fr{align-items:center;gap:32px}footer.v3f .ven{flex-direction:column;align-items:center;gap:12px}footer.v3f .v{font-size:13px}}

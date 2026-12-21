@@ -22,7 +22,9 @@ layers.forEach(L=>io.observe(L.cv));
 let mx=-9999,my=-9999,boost=0,swell=0,hovEl=null;
 addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true});document.addEventListener('pointerleave',()=>{mx=my=-9999});
 document.addEventListener('pointerover',e=>{const el=e.target.closest&&e.target.closest('[data-glow],.hwk .cd,.igp');hovEl=el||null},{passive:true});
-document.querySelectorAll('[data-apply]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();document.body.classList.add('swell');const go=b.getAttribute('href');
+// arriving from a swell: start bright, then let the light settle into this page
+if(sessionStorage.getItem('amw-swell')){sessionStorage.removeItem('amw-swell');document.body.classList.add('arrive');requestAnimationFrame(()=>requestAnimationFrame(()=>{document.body.classList.remove('arrive');document.querySelector('.lightwash').style.transition='opacity 1.3s ease'}))}
+document.querySelectorAll('[data-apply]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();document.body.classList.add('swell');try{sessionStorage.setItem('amw-swell','1')}catch(_){}const go=b.getAttribute('href');
  if(go&&go!=='#'){setTimeout(()=>{location.href=go},900)}else{setTimeout(()=>{document.body.classList.remove('swell')},2800)}}));
 addEventListener('pageshow',()=>document.body.classList.remove('swell'));
 const lerp=(a,b,k)=>a+(b-a)*k,ease=(dt,rate)=>1-Math.exp(-dt*rate);
