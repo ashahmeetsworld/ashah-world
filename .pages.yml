@@ -37,7 +37,7 @@ content:
         label: Tab (on /work/ and the home page)
         type: select
         options:
-          values: [Brand Worlds, Art Direction, Creative Strategy]
+          values: [Worldbuilding, Art Direction, Creative Strategy]
       - { name: wip, label: Work in progress (shows the pill), type: boolean, default: false }
       - { name: glow, label: 'Card glow colour, e.g. #7C5CFF', type: string }
       - name: gallery
@@ -48,6 +48,7 @@ content:
           - { name: image, label: Image, type: image }
           - { name: caption, label: Caption, type: string }
       - { name: link, label: Live link (optional), type: string }
+      - { name: external, label: Card opens the live link in a new tab (no page here), type: boolean, default: false }
       - { name: featured, label: Show on home page, type: boolean, default: true }
       - { name: order, label: Order (lower shows first), type: number, default: 100 }
       - { name: draft, label: Hide (draft), type: boolean, default: false }

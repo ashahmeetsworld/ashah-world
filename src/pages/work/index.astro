@@ -1,5 +1,5 @@
 ---
-// The work (20 Nov 2026, mock-up Work C "The reel", Ashah's pick): no subtitle, tabs All / Brand Worlds / Art Direction / Creative Strategy
+// The work (20 Nov 2026, mock-up Work C "The reel", Ashah's pick): no subtitle, tabs All / Worldbuilding / Art Direction / Creative Strategy
 // (from each entry's `category`), one piece per row, sides swap, each cover glows in its own colour (`glow`, else its skill colour).
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
@@ -8,7 +8,7 @@ import { u, skillColour } from '../../lib/url';
 import { LIVE_FROM_INSTAGRAM } from '../../lib/live';
 import { CARD_COVER } from '../../lib/cards';
 const work = (await getCollection('work', (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
-const CATS = ['Brand Worlds', 'Art Direction', 'Creative Strategy'].filter((c) => work.some((w) => w.data.category === c));
+const CATS = ['Worldbuilding', 'Art Direction', 'Creative Strategy'].filter((c) => work.some((w) => w.data.category === c));
 const tabs = ['All', ...CATS];
 ---
 <Base bare title="Work" description="Selected work by Ashah Meets World: creative direction, worldbuilding and content systems.">
@@ -29,7 +29,7 @@ const tabs = ['All', ...CATS];
       const tall = d.coverRatio === 'portrait' && !CARD_COVER[w.id];
       const live = LIVE_FROM_INSTAGRAM.includes(w.id) && !CARD_COVER[w.id] && site.instagramFeedUrl;
       return (
-        <a class={`r${i % 2 ? ' flip' : ''}${i === work.length - 1 ? ' last' : ''}`} href={u(`/work/${w.id}/`)} data-cat={d.category ?? ''} style={`--c:${d.glow || skillColour[d.skill]}`}>
+        <a class={`r${i % 2 ? ' flip' : ''}${i === work.length - 1 ? ' last' : ''}`} href={d.external && d.link ? `${d.link}${d.link.includes('?') ? '&' : '?'}utm_source=ashah.world&utm_medium=referral&utm_campaign=work&utm_content=${w.id}` : u(`/work/${w.id}/`)} target={d.external ? '_blank' : undefined} rel={d.external ? 'noopener' : undefined} data-cat={d.category ?? ''} style={`--c:${d.glow || skillColour[d.skill]}`}>
           <div class={`fr${tall ? ' tall' : ''}`}>
             {d.wip && <span class="wip">Work in Progress</span>}
             {tall && <span class="bl" style={`background-image:url('${u(cover)}')`}></span>}

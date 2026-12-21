@@ -7,7 +7,7 @@ skill: Creative Direction
 cover: /images/work/rltvmnds-brand-package/cover.jpg
 coverRatio: landscape
 featured: false
-category: Brand Worlds
+category: Worldbuilding
 glow: "#7C5CFF"
 wip: true
 order: -3
