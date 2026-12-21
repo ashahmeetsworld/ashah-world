@@ -53,13 +53,21 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!still)T
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 const nv=document.querySelector('nav');let solid=null;const hs=()=>{const v=scrollY>innerHeight*0.6;if(v!==solid){solid=v;nv.classList.toggle('solid',v)}};addEventListener('scroll',hs,{passive:true});hs();
-// twinkling stars in the hero
-const st=document.getElementById('stars');if(st){const sx=st.getContext('2d');let stars=[];
-function sl(){const r=st.getBoundingClientRect();st.width=r.width;st.height=r.height;stars=Array.from({length:Math.round(r.width*r.height/9000)},()=>({x:Math.random()*r.width,y:Math.random()*r.height*0.8,s:Math.random()*1.1+0.3,p:Math.random()*6.28,v:0.4+Math.random()*1.2}))}
-sl();addEventListener('resize',sl);
-let hv=true;new IntersectionObserver(es=>{hv=es[0].isIntersecting}).observe(st);
-(function tw(){if(!hv){requestAnimationFrame(tw);return}sx.clearRect(0,0,st.width,st.height);const T=performance.now()/1000;for(const s of stars){const a=0.25+0.55*(0.5+0.5*Math.sin(T*s.v+s.p));sx.fillStyle=`rgba(246,241,231,${a})`;sx.beginPath();sx.arc(s.x,s.y,s.s,0,6.283);sx.fill()}requestAnimationFrame(tw)})();
-}
+// twinkling stars (hero + offers), with a rare shooting star in each field
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('canvas.sky').forEach(st=>{const sx=st.getContext('2d');let stars=[],shoot=null,next=performance.now()+3000+Math.random()*6000,vis=true,W=0,H=0;const top=+(st.dataset.top||0.8),SY=(st.dataset.shoot||'0.05,0.45').split(',').map(Number);
+ function sl(){const r=st.getBoundingClientRect();W=r.width;H=r.height;st.width=W;st.height=H;stars=Array.from({length:Math.round(W*H/9000)},()=>({x:Math.random()*W,y:Math.random()*H*top,s:Math.random()*1.1+0.3,p:Math.random()*6.28,v:0.4+Math.random()*1.2}))}
+ sl();addEventListener('resize',sl);new ResizeObserver(sl).observe(st);
+ new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(st);
+ (function tw(now){requestAnimationFrame(tw);if(!vis)return;sx.clearRect(0,0,W,H);const T=now/1000;
+  for(const s of stars){const a=0.25+0.55*(0.5+0.5*Math.sin(T*s.v+s.p));sx.fillStyle=`rgba(246,241,231,${a})`;sx.beginPath();sx.arc(s.x,s.y,s.s,0,6.283);sx.fill()}
+  if(!RM&&!shoot&&now>next){const dir=Math.random()<0.5?1:-1,ang=(0.22+Math.random()*0.25);shoot={x:W*(0.15+Math.random()*0.7),y:H*top*(SY[0]+Math.random()*(SY[1]-SY[0])),dx:dir*Math.cos(ang),dy:Math.sin(ang),len:110+Math.random()*120,sp:520+Math.random()*320,t0:now,dur:900+Math.random()*500}}
+  if(shoot){const k=(now-shoot.t0)/shoot.dur;if(k>=1){shoot=null;next=now+9000+Math.random()*14000}else{
+   const d=shoot.sp*(now-shoot.t0)/1000,hx=shoot.x+shoot.dx*d,hy=shoot.y+shoot.dy*d,L=shoot.len*Math.min(1,k*3),tx=hx-shoot.dx*L,ty=hy-shoot.dy*L;
+   const f=k<0.15?k/0.15:k>0.7?(1-k)/0.3:1;const g=sx.createLinearGradient(tx,ty,hx,hy);g.addColorStop(0,'rgba(127,216,240,0)');g.addColorStop(0.7,`rgba(169,150,255,${0.55*f})`);g.addColorStop(1,`rgba(246,241,231,${0.95*f})`);
+   sx.strokeStyle=g;sx.lineWidth=1.9;sx.lineCap='round';sx.beginPath();sx.moveTo(tx,ty);sx.lineTo(hx,hy);sx.stroke();
+   const h=sx.createRadialGradient(hx,hy,0,hx,hy,10);h.addColorStop(0,`rgba(255,255,255,${0.9*f})`);h.addColorStop(1,'rgba(169,150,255,0)');sx.fillStyle=h;sx.beginPath();sx.arc(hx,hy,10,0,6.283);sx.fill()}}
+ })(performance.now())});
 // (home-only work tabs removed)
 })();
 </script>

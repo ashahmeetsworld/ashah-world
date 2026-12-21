@@ -7,7 +7,7 @@ skill: Creative Direction
 cover: /images/work/sol-mafia-brand-package/cover.jpg
 coverRatio: landscape
 featured: false
-category: Brand Worlds
+category: Worldbuilding
 glow: "#E5484D"
 wip: true
 order: -1

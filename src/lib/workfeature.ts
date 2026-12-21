@@ -6,7 +6,7 @@ import { skillColour } from './url';
 import { CARD_COVER, CARD_PANEL } from './cards';
 
 type Entry = { id: string; data: any };
-const TABS = ['Brand Worlds', 'Art Direction', 'Creative Strategy'] as const;
+const TABS = ['Worldbuilding', 'Art Direction', 'Creative Strategy'] as const;
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
 export function workFeature(work: Entry[], base: string, feedUrl: string): string {
@@ -21,15 +21,19 @@ export function workFeature(work: Entry[], base: string, feedUrl: string): strin
     return `<div class="fr"><img src="${img}" alt="${esc(e.data.title)}" loading="lazy" decoding="async"${live(e)}></div>`;
   };
   const wip = (e: Entry) => (e.data.wip ? '<span class="wip"><span class="wl">Work in Progress</span><span class="ws">WIP</span></span>' : '');
+  // a piece that lives on another site (the Lucid games) opens there, in a new tab, with a UTM
+  const href = (e: Entry) => (e.data.external && e.data.link ? `href="${esc(e.data.link + (e.data.link.includes('?') ? '&' : '?') + 'utm_source=ashah.world&utm_medium=referral&utm_campaign=home&utm_content=work-' + e.id)}" target="_blank" rel="noopener"` : `href="${u(`/work/${e.id}/`)}"`);
   const card = (e: Entry, cls: string) =>
-    `<a class="cd ${cls}" href="${u(`/work/${e.id}/`)}" style="--c:${glow(e)}">${frame(e, cls === 'one').replace('<div class="fr', `${wip(e)}<div class="fr`)}<div class="in"><h3>${esc(e.data.title)}</h3><p>${esc(e.data.summary)}</p></div></a>`;
+    `<a class="cd ${cls}" ${href(e)} style="--c:${glow(e)}">${frame(e, cls === 'one').replace('<div class="fr', `${wip(e)}<div class="fr`)}<div class="in"><h3>${esc(e.data.title)}</h3><p>${esc(e.data.summary)}</p></div></a>`;
   const panel = (list: Entry[]) =>
     list.length >= 3 ? card(list[0], 'big') + card(list[1], 'sm') + card(list[2], 'sm')
     : list.length === 2 ? card(list[0], 'half') + card(list[1], 'half')
     : card(list[0], 'one');
 
   const tabs: [string, Entry[]][] = [['New', work.slice(0, 3)]];
-  for (const t of TABS) { const l = work.filter((e) => e.data.category === t); if (l.length) tabs.push([t, l]); }
+  // a tab always shows three: with more than three in a category it shows its last three by order,
+  // so New = Relative Minds, Lucid, Sol Mafia and Worldbuilding = Sol Mafia + the two game worlds (Ashah, 21 Dec 2026)
+  for (const t of TABS) { const l = work.filter((e) => e.data.category === t); if (l.length) tabs.push([t, l.length > 3 ? l.slice(-3) : l]); }
 
   const buttons = tabs.map(([n], i) => `<button type="button" role="tab" aria-selected="${i === 0}" class="${i === 0 ? 'on' : ''}" data-t="${i}">${n}</button>`).join('');
   const panels = tabs.map(([, l], i) => `<div class="g${i === 0 ? ' on' : ''}" role="tabpanel" data-t="${i}" data-n="${Math.min(l.length, 3)}">${panel(l)}</div>`).join('');
