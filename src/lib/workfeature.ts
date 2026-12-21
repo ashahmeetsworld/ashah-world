@@ -6,7 +6,7 @@ import { skillColour } from './url';
 import { CARD_COVER, CARD_PANEL } from './cards';
 
 type Entry = { id: string; data: any };
-const TABS = ['Brand Identity', 'Art Direction', 'Creative Strategy'] as const;
+const TABS = ['Brand Worlds', 'Art Direction', 'Creative Strategy'] as const;
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
 export function workFeature(work: Entry[], base: string, feedUrl: string): string {
