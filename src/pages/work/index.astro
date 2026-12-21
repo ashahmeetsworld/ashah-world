@@ -12,8 +12,8 @@ const CATS = ['Brand Worlds', 'Art Direction', 'Creative Strategy'].filter((c) =
 const tabs = ['All', ...CATS];
 ---
 <Base bare title="Work" description="Selected work by Ashah Meets World: creative direction, worldbuilding and content systems.">
-  <section class="ph">
-    <div class="stars" aria-hidden="true"></div>
+  <section class="ph" data-au="0.92,-0.05,0,1,0.9,1.0|0.35,0.04,2,3,0.6,0.7">
+    <canvas id="stars" aria-hidden="true"></canvas>
     <div class="wrap row">
       <h1>The work.</h1>
       <div class="tabs" role="tablist" aria-label="Filter the work">
@@ -22,7 +22,7 @@ const tabs = ['All', ...CATS];
     </div>
     <div class="hz" aria-hidden="true"></div>
   </section>
-  <section class="wrap reel">
+  <section class="wrap reel" data-au="0.18,0.04,2,1,0.7,0.8|0.55,-0.03,1,3,0.6,0.8|0.9,0.05,0,2,0.7,0.9">
     {work.map((w, i) => {
       const d = w.data;
       const cover = CARD_COVER[w.id] ?? d.cover;
@@ -80,7 +80,7 @@ const tabs = ['All', ...CATS];
   .row { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
   h1 { font-size: 104px; line-height: .95; margin: 0; }
   .tabs { display: flex; padding: 5px; border-radius: 999px; background: rgba(12, 16, 48, .7); border: 1px solid rgba(159, 182, 236, .28); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); margin-bottom: 12px; }
-  .tabs button { font: inherit; border: 0; background: none; cursor: pointer; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: #C9CFEA; padding: 13px 22px; border-radius: 999px; transition: color .4s, background .4s, box-shadow .4s; white-space: nowrap; }
+  .tabs button { font: inherit; border: 0; background: none; cursor: pointer; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: #C9CFEA; padding: 13px 22px; border-radius: 999px; transition: color .4s, background .4s, box-shadow .4s; white-space: nowrap; }
   .tabs button:hover { color: var(--ink); }
   .tabs button.on { color: #06081A; font-weight: 600; background: linear-gradient(90deg, #8FB3F6, #9EA1FB 50%, #A498FE 75%, #B49AE9); box-shadow: 0 0 22px rgba(127, 216, 240, .5), 0 0 50px rgba(169, 150, 255, .3); }
   .hz { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(127, 216, 240, .55) 30%, rgba(255, 243, 224, .95) 50%, rgba(169, 150, 255, .55) 70%, transparent); }
@@ -102,7 +102,7 @@ const tabs = ['All', ...CATS];
   .fr .bl { position: absolute; inset: -30px; background: center / cover; filter: blur(28px) saturate(1.3) brightness(.55); }
   .r:hover .fr { box-shadow: 0 50px 120px -40px var(--c); }
   .r:hover .fr img { transform: scale(1.03); }
-  .lb { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: #FFF3E0; display: flex; align-items: center; gap: 12px; }
+  .lb { font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: #FFF3E0; display: flex; align-items: center; gap: 12px; }
   .lb i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c), 0 0 26px var(--c); }
   .tx h3 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 54px; line-height: 1.02; margin: 22px 0 18px; transition: color .3s; }
   .r:hover h3 { color: var(--peach); }
@@ -112,7 +112,7 @@ const tabs = ['All', ...CATS];
     .ph { padding: 130px 0 40px; }
     h1 { font-size: 64px; }
     .tabs { display: grid; grid-template-columns: 1fr 1fr; border-radius: 22px; width: 100%; }
-    .tabs button { text-align: center; padding: 12px 0; font-size: 10px; letter-spacing: .18em; }
+    .tabs button { text-align: center; padding: 12px 0; font-size: 12px; letter-spacing: .12em; }
     .r, .r.flip { grid-template-columns: 1fr; gap: 24px; padding: 44px 0; }
     .r.flip .fr { order: 0; }
     .tx h3 { font-size: 38px; margin: 14px 0 12px; }
