@@ -13,10 +13,19 @@ import Footer from '../components/Footer.astro';
 import MobileNav from '../components/MobileNav.astro';
 import site from '../data/site.json';
 import { u } from '../lib/url';
+// v3 skin (21 Dec 2026, Ashah: the work pages get the home's new skin, nothing else changes). Nav, footer, their styles and the aurora
+// are GENERATED from the live home by golive.py into src/v3/, so every page wears the same shell.
+import v3css from '../v3/shell.css?raw';
+import v3nav from '../v3/nav.html?raw';
+import v3foot from '../v3/footer.html?raw';
+import v3aurora from '../v3/aurora.html?raw';
+const B = import.meta.env.BASE_URL.replace(/\/$/, '');
+const V3 = (h: string) => h.replaceAll('__BASE__', B);
 
 // bare (20 Nov 2026, Ashah, the work pages): no Work / Contact nav at the top or the phone's floating nav; the A·M·W mark goes home; the footer keeps Book A Session, The Work and the socials
 interface Props { title?: string; description?: string; image?: string; bodyClass?: string; bare?: boolean; }
 const { title, description = site.description, image = '/images/work/brand-deck/01.webp', bodyClass, bare = false } = Astro.props;
+const v3 = bare; // the bare pages are the work pages
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(u(image), Astro.site);
@@ -38,11 +47,12 @@ const ogImage = new URL(u(image), Astro.site);
     <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
     <link rel="preload" href={cgItalic} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={dmSans} as="font" type="font/woff2" crossorigin />
+    {v3 && <style is:inline set:html={v3css + '\nbody.v3{background:#05070F;--midnight:#05070F;--peach:#7FD8F0;--ink:#F6F1E7;--ink-2:#C9CFEA;--ink-3:#A3AACB;overflow-x:clip;overflow-y:clip}body.v3 main{overflow-x:clip;overflow-y:clip}body.v3 .label{font-size:12px}@media(max-width:760px){body.v3{padding-bottom:0}}body.v3 #stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}body.v3 [data-au]{position:relative}body.v3 [data-au]>*:not(.au){position:relative;z-index:1}body.v3 nav.v3n .mark{color:var(--cream)}body.v3 nav.v3n .lnk{color:var(--cream)}'} />}
   </head>
-  <body class={bodyClass}>
-    <Header bare={bare} />
+  <body class={[bodyClass, v3 && 'v3'].filter(Boolean).join(' ')}>
+    {v3 ? <Fragment set:html={V3(v3nav)} /> : <Header bare={bare} />}
     <main><slot /></main>
-    <Footer bare={bare} />
+    {v3 ? <Fragment set:html={V3(v3foot)} /> : <Footer bare={bare} />}
     {!bare && <MobileNav />}
     <script is:inline>
       // Every new page opens at the top (back/forward still returns you to where you were; #anchors still jump).
@@ -81,5 +91,6 @@ const ogImage = new URL(u(image), Astro.site);
         document.querySelectorAll('.hs, .ds, .amb').forEach((el) => live.observe(el));
       }
     </script>
+    {v3 && <Fragment set:html={v3aurora} />}
   </body>
 </html>

@@ -1,0 +1,63 @@
+<script>
+(function(){
+// Aurora v3.1: each anchor section owns a low-res canvas that scrolls WITH the page (no scroll-sync jumps).
+// Only canvases on screen draw. Time and easing run on real elapsed time, so speed is the same at 60, 120 or 144 Hz.
+const S=5,PADV=320,COLS=[[111,227,166],[127,216,240],[169,150,255],[143,180,246]];
+const DEF=[];document.querySelectorAll('[data-au]').forEach(el=>el.dataset.au.split('|').forEach(p=>{const v=p.split(',').map(Number);DEF.push([el,v[0],v[1],[v[2],v[3]],v[4],v[5]])}));
+const probe=document.createElement('canvas').getContext('2d');const CF=('filter' in probe);
+const layers=[];
+DEF.forEach((d,i)=>{const sec=d[0];if(!sec)return;let L=layers.find(l=>l.sec===sec);
+ if(!L){const cv=document.createElement('canvas');cv.className='au'+(CF?'':' cssblur');sec.prepend(cv);
+  const off=document.createElement('canvas');L={sec,cv,cx:cv.getContext('2d'),off,ox:off.getContext('2d'),st:[],vis:false};layers.push(L)}
+ L.st.push({f:d[1],tilt:d[2],c:d[3],amp:d[4],w:d[5],ph:i*1.7,e:0})});
+function layout(){for(const L of layers){const r=L.sec.getBoundingClientRect();L.w=r.width;L.h=r.height+PADV*2;
+ L.cv.style.top=(-PADV)+'px';L.cv.style.height=L.h+'px';
+ for(const c of [L.cv,L.off]){c.width=Math.ceil(L.w/S);c.height=Math.ceil(L.h/S)}
+ for(const s of L.st)s.y=PADV+r.height*s.f}}
+let rq=0;const relayout=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(layout)};
+addEventListener('resize',relayout);addEventListener('load',relayout);document.fonts&&document.fonts.ready.then(relayout);
+new ResizeObserver(relayout).observe(document.body);layout();
+const io=new IntersectionObserver(es=>es.forEach(e=>{const L=layers.find(l=>l.cv===e.target);if(L)L.vis=e.isIntersecting}),{rootMargin:'200px'});
+layers.forEach(L=>io.observe(L.cv));
+let mx=-9999,my=-9999,boost=0,swell=0,hovEl=null;
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true});document.addEventListener('pointerleave',()=>{mx=my=-9999});
+document.addEventListener('pointerover',e=>{const el=e.target.closest&&e.target.closest('[data-glow],.hwk .cd,.igp');hovEl=el||null},{passive:true});
+document.querySelectorAll('[data-apply]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();document.body.classList.add('swell');const go=b.getAttribute('href');
+ if(go&&go!=='#'){setTimeout(()=>{location.href=go},900)}else{setTimeout(()=>{document.body.classList.remove('swell')},2800)}}));
+addEventListener('pageshow',()=>document.body.classList.remove('swell'));
+const lerp=(a,b,k)=>a+(b-a)*k,ease=(dt,rate)=>1-Math.exp(-dt*rate);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=performance.now(),T=0;
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!still)T+=dt;const t=T*0.24;
+ boost=lerp(boost,hovEl?1:0,ease(dt,3));swell=lerp(swell,document.body.classList.contains('swell')?1:0,ease(dt,2.4));
+ let hy=-1e9,hx=0;if(hovEl){const r=hovEl.getBoundingClientRect();hy=r.top+r.height/2;hx=r.left+r.width/2}
+ const SC=Math.min(1,innerWidth/1100);
+ for(const L of layers){if(!L.vis)continue;const top=L.cv.getBoundingClientRect().top,W=L.w,ctx=L.ox;
+  ctx.clearRect(0,0,L.off.width,L.off.height);ctx.globalCompositeOperation='lighter';
+  for(const s of L.st){const vy=top+s.y;if(vy<-500||vy>innerHeight+500)continue;
+   const near=Math.max(0,1-Math.abs(vy-hy)/520)*boost,pn=Math.max(0,1-Math.abs(vy-my)/360);
+   s.e=lerp(s.e,near+pn*0.35,ease(dt,3.6));const e=s.e+swell*1.4;
+   const A=(34+46*s.amp)*(1+e*0.6)*SC,base=0.32+e*0.5,N=72,sw=W/S/N*1.6+2;
+   for(let k=0;k<N;k++){const u=k/(N-1),x=u*W;
+    const y=s.y+(u-0.5)*W*s.tilt+Math.sin(u*5.2+t*2.2+s.ph)*A*0.6+Math.sin(u*2.1-t*1.3+s.ph*2)*A
+      +(hovEl?(hy-vy)*0.18*near*Math.exp(-Math.pow((x-hx)/420,2)):0);
+    const i0=Math.floor(u*2.999),col=COLS[s.c[i0%2]],c2=COLS[s.c[(i0+1)%2]],m=(u*3)%1;
+    const r=lerp(col[0],c2[0],m)|0,g=lerp(col[1],c2[1],m)|0,b=lerp(col[2],c2[2],m)|0;
+    const h=(70+60*s.w)*SC*(0.6+0.4*Math.sin(u*9+t*3+s.ph))*(1+e*0.5);
+    const a=base*(0.35+0.65*Math.pow(Math.sin(u*Math.PI),0.8))*(0.65+0.35*Math.sin(u*23+t*4+s.ph));
+    const gr=ctx.createLinearGradient(0,(y-h)/S,0,(y+h*0.35)/S);gr.addColorStop(0,`rgba(${r},${g},${b},0)`);gr.addColorStop(0.75,`rgba(${r},${g},${b},${a*0.55})`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);
+    ctx.fillStyle=gr;ctx.fillRect(x/S-1,(y-h)/S,sw,h*1.35/S)}}
+  const c=L.cx;c.clearRect(0,0,L.cv.width,L.cv.height);if(CF)c.filter='blur(1.8px) saturate(1.2)';c.drawImage(L.off,0,0);if(CF)c.filter='none'}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+const nv=document.querySelector('nav');let solid=null;const hs=()=>{const v=scrollY>innerHeight*0.6;if(v!==solid){solid=v;nv.classList.toggle('solid',v)}};addEventListener('scroll',hs,{passive:true});hs();
+// twinkling stars in the hero
+const st=document.getElementById('stars');if(st){const sx=st.getContext('2d');let stars=[];
+function sl(){const r=st.getBoundingClientRect();st.width=r.width;st.height=r.height;stars=Array.from({length:Math.round(r.width*r.height/9000)},()=>({x:Math.random()*r.width,y:Math.random()*r.height*0.8,s:Math.random()*1.1+0.3,p:Math.random()*6.28,v:0.4+Math.random()*1.2}))}
+sl();addEventListener('resize',sl);
+let hv=true;new IntersectionObserver(es=>{hv=es[0].isIntersecting}).observe(st);
+(function tw(){if(!hv){requestAnimationFrame(tw);return}sx.clearRect(0,0,st.width,st.height);const T=performance.now()/1000;for(const s of stars){const a=0.25+0.55*(0.5+0.5*Math.sin(T*s.v+s.p));sx.fillStyle=`rgba(246,241,231,${a})`;sx.beginPath();sx.arc(s.x,s.y,s.s,0,6.283);sx.fill()}requestAnimationFrame(tw)})();
+}
+// (home-only work tabs removed)
+})();
+</script>
