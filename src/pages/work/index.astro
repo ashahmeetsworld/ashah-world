@@ -1,5 +1,5 @@
 ---
-// The work (20 Nov 2026, mock-up Work C "The reel", Ashah's pick): no subtitle, tabs All / Brand Identity / Art Direction / Creative Strategy
+// The work (20 Nov 2026, mock-up Work C "The reel", Ashah's pick): no subtitle, tabs All / Brand Worlds / Art Direction / Creative Strategy
 // (from each entry's `category`), one piece per row, sides swap, each cover glows in its own colour (`glow`, else its skill colour).
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
@@ -8,7 +8,7 @@ import { u, skillColour } from '../../lib/url';
 import { LIVE_FROM_INSTAGRAM } from '../../lib/live';
 import { CARD_COVER } from '../../lib/cards';
 const work = (await getCollection('work', (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
-const CATS = ['Brand Identity', 'Art Direction', 'Creative Strategy'].filter((c) => work.some((w) => w.data.category === c));
+const CATS = ['Brand Worlds', 'Art Direction', 'Creative Strategy'].filter((c) => work.some((w) => w.data.category === c));
 const tabs = ['All', ...CATS];
 ---
 <Base bare title="Work" description="Selected work by Ashah Meets World: creative direction, worldbuilding and content systems.">
