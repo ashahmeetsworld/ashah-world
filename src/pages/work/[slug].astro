@@ -20,7 +20,7 @@ const wall = entry.id === 'field-notes';
 const live = !wall && LIVE_FROM_INSTAGRAM.includes(entry.id) && site.instagramFeedUrl;
 const ig = site.socials.find((s) => s.label === 'Instagram')?.url;
 ---
-<Base bare title={d.title} description={d.summary} image={d.cover}>
+<Base bare title={d.title} description={d.summary} image={entry.id === 'field-notes' ? '/og/field-notes.jpg' : d.cover}>
   <article style={`--accent:${skillColour[d.skill]}`}>
     {wall ? (
       <FieldNotesWall title={d.title} summary={d.summary}><Content /></FieldNotesWall>
