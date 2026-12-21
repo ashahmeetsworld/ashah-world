@@ -1,5 +1,5 @@
 ---
-title: Scape
+title: ‘Scape’ Game World
 summary: A dreamlike pixel RPG. A world to grow up in, and miss when it ends.
 client: Lucid
 year: 2026

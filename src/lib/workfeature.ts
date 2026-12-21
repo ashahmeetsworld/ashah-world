@@ -26,17 +26,18 @@ export function workFeature(work: Entry[], base: string, feedUrl: string): strin
   const card = (e: Entry, cls: string) =>
     `<a class="cd ${cls}" ${href(e)} style="--c:${glow(e)}">${frame(e, cls === 'one').replace('<div class="fr', `${wip(e)}<div class="fr`)}<div class="in"><h3>${esc(e.data.title)}</h3><p>${esc(e.data.summary)}</p></div></a>`;
   const panel = (list: Entry[]) =>
-    list.length >= 4 ? card(list[0], 'big') + list.slice(1, 5).map((e) => card(e, 'sm')).join('')
-    : list.length >= 3 ? card(list[0], 'big') + card(list[1], 'sm') + card(list[2], 'sm')
+    list.length >= 3 ? card(list[0], 'big') + card(list[1], 'sm') + card(list[2], 'sm')
     : list.length === 2 ? card(list[0], 'half') + card(list[1], 'half')
     : card(list[0], 'one');
 
   const tabs: [string, Entry[]][] = [['New', work.slice(0, 3)]];
-  for (const t of TABS) { const l = work.filter((e) => e.data.category === t); if (l.length) tabs.push([t, l]); }
+  // a tab always shows three: with more than three in a category it shows its last three by order,
+  // so New = Relative Minds, Lucid, Sol Mafia and Worldbuilding = Sol Mafia + the two game worlds (Ashah, 21 Dec 2026)
+  for (const t of TABS) { const l = work.filter((e) => e.data.category === t); if (l.length) tabs.push([t, l.length > 3 ? l.slice(-3) : l]); }
 
   const buttons = tabs.map(([n], i) => `<button type="button" role="tab" aria-selected="${i === 0}" class="${i === 0 ? 'on' : ''}" data-t="${i}">${n}</button>`).join('');
-  const panels = tabs.map(([, l], i) => `<div class="g${i === 0 ? ' on' : ''}" role="tabpanel" data-t="${i}" data-n="${l.length >= 4 ? 5 : Math.min(l.length, 3)}">${panel(l)}</div>`).join('');
-  const dots = '<i class="on"></i>' + '<i></i>'.repeat(Math.max(2, ...tabs.map(([, l]) => Math.min(l.length, 5))) - 1);
+  const panels = tabs.map(([, l], i) => `<div class="g${i === 0 ? ' on' : ''}" role="tabpanel" data-t="${i}" data-n="${Math.min(l.length, 3)}">${panel(l)}</div>`).join('');
+  const dots = '<i class="on"></i><i></i><i></i>';
 
   return `<style>
 .hwk{padding:40px 96px 120px;position:relative}
@@ -60,7 +61,6 @@ export function workFeature(work: Entry[], base: string, feedUrl: string): strin
 .hwk .fr.cc{background:#070B18}.hwk .one .fr.cc img{object-fit:cover}.hwk .fr .bl{position:absolute;inset:-30px;background:center/cover;filter:blur(30px) saturate(1.3) brightness(.5)}
 .hwk .big{grid-row:1/3}.hwk .big .fr{flex:1;min-height:0}
 .hwk .sm .fr,.hwk .half .fr{aspect-ratio:16/9}
-.hwk .g[data-n="5"]{grid-template-columns:2fr 1fr 1fr}.hwk .g[data-n="5"] .sm h3{font-size:26px}.hwk .g[data-n="5"] .sm .fr{flex:1 1 0;min-height:0;aspect-ratio:auto}.hwk .g[data-n="5"] .sm .in{flex:none;height:124px;padding:18px 22px;overflow:hidden}.hwk .g[data-n="5"] .sm p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}@media (max-width:1300px) and (min-width:601px){.hwk .g[data-n="5"] .sm h3{font-size:22px}.hwk .g[data-n="5"] .sm .in{height:134px}.hwk .g[data-n="5"] .sm p{font-size:13px;line-height:19px}}
 .hwk .half{grid-row:1/3}.hwk .g[data-n="2"]{grid-template-columns:1fr 1fr}
 .hwk .in{padding:22px 24px}
 .hwk h3{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:400;color:#F6F1E7;text-transform:none;letter-spacing:0;font-size:30px;line-height:1.2;margin:0 0 6px}

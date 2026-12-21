@@ -1,5 +1,5 @@
 ---
-title: Fatal Frenzy
+title: ‘Fatal Frenzy’ Game World
 summary: An arcade fighter where every match becomes a story.
 client: Lucid
 year: 2026
