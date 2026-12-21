@@ -6,14 +6,14 @@ const S=5,PADV=320,COLS=[[111,227,166],[127,216,240],[169,150,255],[143,180,246]
 const DEF=[];document.querySelectorAll('[data-au]').forEach(el=>el.dataset.au.split('|').forEach(p=>{const v=p.split(',').map(Number);DEF.push([el,v[0],v[1],[v[2],v[3]],v[4],v[5]])}));
 const probe=document.createElement('canvas').getContext('2d');const CF=('filter' in probe);
 const layers=[];
-DEF.forEach((d,i)=>{const sec=d[0];if(!sec)return;let L=layers.find(l=>l.sec===sec);
+DEF.forEach((d,i)=>{const sec=d[0];if(!sec)return;const an=d[6]?sec.querySelector(d[6]):null;if(d[6]&&!an)return;let L=layers.find(l=>l.sec===sec);
  if(!L){const cv=document.createElement('canvas');cv.className='au'+(CF?'':' cssblur');sec.prepend(cv);
   const off=document.createElement('canvas');L={sec,cv,cx:cv.getContext('2d'),off,ox:off.getContext('2d'),st:[],vis:false};layers.push(L)}
- L.st.push({f:d[1],tilt:d[2],c:d[3],amp:d[4],w:d[5],ph:i*1.7,e:0})});
+ L.st.push({f:d[1],tilt:d[2],c:d[3],amp:d[4],w:d[5],ph:i*1.7,e:0,an})});
 function layout(){for(const L of layers){const r=L.sec.getBoundingClientRect();L.w=r.width;L.h=r.height+PADV*2;
  L.cv.style.top=(-PADV)+'px';L.cv.style.height=L.h+'px';
  for(const c of [L.cv,L.off]){c.width=Math.ceil(L.w/S);c.height=Math.ceil(L.h/S)}
- for(const s of L.st)s.y=PADV+r.height*s.f}}
+ for(const s of L.st){if(s.an){const a=s.an.getBoundingClientRect();s.y=PADV+a.top-r.top+a.height/2}else s.y=PADV+r.height*s.f}}}
 let rq=0;const relayout=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(layout)};
 addEventListener('resize',relayout);addEventListener('load',relayout);document.fonts&&document.fonts.ready.then(relayout);
 new ResizeObserver(relayout).observe(document.body);layout();
