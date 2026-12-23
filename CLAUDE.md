@@ -145,5 +145,10 @@ No free resources or lead magnet on the site for now; he will decide later. `/re
 - Page changes fade across (cross-document view transition, `@view-transition`) on the home, work, Session and Apply pages; Apply first swells the aurora. No "Opening the door" text (Ashah, 21 Dec).
 
 ## Old Session pages taken down (21 Dec 2026, Ashah)
-- `/session/`, `/session/apply/` and `/session/prep/` only send people home (`src/pages/session.astro`, `src/pages/session/*.astro`). The old sources and pages are kept in `archive/session-old/` (not built); full-page screenshots are in the Claude project files (`venture-sites-2027/old-session-reference/`). New Session, Sprint, Retainer and one Apply page are being rebuilt from scratch.
+- `/session/apply/` and `/session/prep/` only send people home (`/session/` is the new Session page since 23 Dec) (`src/pages/session.astro`, `src/pages/session/*.astro`). The old sources and pages are kept in `archive/session-old/` (not built); full-page screenshots are in the Claude project files (`venture-sites-2027/old-session-reference/`). New Session, Sprint, Retainer and one Apply page are being rebuilt from scratch.
 - Until the new Apply page is live, every Apply button points to `/contact/` (golive.py `APPLY`).
+
+## Offer pages (live 23 Dec 2026, Ashah)
+- `/session/`, `/sprint/`, `/retainer/` are GENERATED into `src/offers/*.html` by the Claude project files' `venture-sites-2027/amw-mockups-v3.0/src/offers.py --live <this repo>` and rendered raw by `src/pages/<offer>.astro` (link previews `public/og/<offer>.jpg`). Don't hand-edit the html.
+- Each page's aurora runs only in its home card colour (Session aqua, Sprint lavender, Retainer green). The home offer cards each have a button to their page.
+- Apply goes to `/contact/` until the one Apply form is reviewed. The old `/session/apply/` and `/session/prep/` still redirect home.
