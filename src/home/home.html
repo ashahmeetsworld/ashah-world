@@ -48,14 +48,18 @@ nav .mark{font:500 13px 'DM Sans';letter-spacing:.32em}nav .r{display:flex;gap:3
 .arch{position:relative;width:min(240px,70%);aspect-ratio:3/4.3;border-radius:200px 200px 4px 4px;overflow:hidden;border:1.5px solid rgba(207,233,255,.75);
  box-shadow:0 0 40px rgba(var(--c),.35),0 0 120px rgba(var(--c),.15);transition:box-shadow .8s,transform .8s}
 .arch i{position:absolute;inset:0}
-.arch .sky{background:linear-gradient(180deg,#070A18 0%,#0D1430 40%,rgba(var(--c),.55) 68%,#0A1024 69%,#0B1128 100%)}
+.arch .sky{background:linear-gradient(180deg,#070A18 0%,#0D1430 40%,#0D1430 40.1%,#0D1430 40.2%,#0A1024 69%,#0B1128 100%)}
+.arch .sky::before{content:'';position:absolute;left:0;right:0;top:40%;bottom:31%;background:linear-gradient(180deg,rgba(var(--c),0),rgba(var(--c),.55));transform-origin:50% 100%;animation:skybreathe 7s ease-in-out infinite alternate}
+@keyframes skybreathe{from{transform:scaleY(.94);opacity:.9}to{transform:scaleY(1.06);opacity:1}}
 .arch .rays{top:8%;bottom:34%;left:-10%;right:-10%;opacity:var(--o);transition:opacity .8s;
  background:repeating-linear-gradient(90deg,rgba(var(--c),1) 0 2px,transparent 2px 8px,rgba(var(--c),.5) 8px 10px,transparent 10px 19px);
- -webkit-mask:radial-gradient(55% 60% at 50% 70%,#000 15%,transparent 80%);mask:radial-gradient(55% 60% at 50% 70%,#000 15%,transparent 80%);filter:blur(2.5px);transform:skewX(-8deg);will-change:transform;animation:rays 9s ease-in-out infinite alternate}
+ -webkit-mask:radial-gradient(55% 60% at 50% 70%,#000 15%,transparent 80%);mask:radial-gradient(55% 60% at 50% 70%,#000 15%,transparent 80%);filter:blur(2.5px);transform:skewX(-8deg)}
 @keyframes rays{to{transform:skewX(6deg) translateX(6%)}}
-.arch .sea{top:69%;background:repeating-linear-gradient(180deg,transparent 0 6px,rgba(246,241,231,.07) 6px 7px),linear-gradient(180deg,rgba(var(--c),.42),rgba(var(--c),.08) 55%,transparent);animation:sea 6s linear infinite}
+.arch .sea{top:69%;background:repeating-linear-gradient(180deg,transparent 0 6px,rgba(246,241,231,.07) 6px 7px),linear-gradient(180deg,rgba(var(--c),.42),rgba(var(--c),.08) 55%,transparent);animation:sea 5s linear infinite}
 .arch .sea::after{content:'';position:absolute;left:30%;right:30%;top:0;bottom:20%;background:repeating-linear-gradient(180deg,rgba(var(--c),.55) 0 2px,transparent 2px 9px);-webkit-mask:linear-gradient(180deg,#000,transparent);mask:linear-gradient(180deg,#000,transparent);filter:blur(1px)}
-@keyframes sea{to{background-position:0 16px}}
+@keyframes sea{from{background-position:0 0,0 0}to{background-position:0 7px,0 0}}
+.arch .sea::after{animation:glint 4.5s ease-in-out infinite alternate}@keyframes glint{from{opacity:.75}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.arch .sky::before,.arch .sea,.arch .sea::after{animation:none}}
 .spill{width:min(300px,85%);height:46px;margin-top:-6px;background:radial-gradient(50% 60% at 50% 0,rgba(var(--c),.45),transparent 75%);filter:blur(6px);opacity:.6;transition:opacity .8s}
 .vd h3{font-size:34px;line-height:1.1;margin-top:26px}
 .vd h3.vlogo{height:84px;display:flex;align-items:center;justify-content:center;font-size:0}
@@ -126,6 +130,7 @@ nav .mark{font:500 13px 'DM Sans';letter-spacing:.32em}nav .r{display:flex;gap:3
 @keyframes curt{to{transform:skewX(6deg) translateX(3%)}}
 .card:hover{transform:scale(1.035);border-color:rgba(var(--c),.7);box-shadow:0 0 0 1px rgba(var(--c),.35),0 0 50px -6px rgba(var(--c),.45),0 40px 120px -30px rgba(var(--c),.85);z-index:2}.card:hover .lt i{opacity:1}.card:hover .lt::before{opacity:1}
 .card h3{position:relative;font-size:46px;line-height:1}
+.card .cgo{position:relative;margin-top:28px;align-self:flex-start;display:inline-block;padding:13px 28px;border-radius:40px;background:linear-gradient(90deg,color-mix(in srgb,rgb(var(--c)) 62%,#fff),rgb(var(--c)));color:#0B0D1A;font:500 12px/1 'DM Sans';letter-spacing:.16em;text-transform:uppercase;box-shadow:0 0 30px rgba(var(--c),.3);transition:box-shadow .5s}.card .cgo:hover{box-shadow:0 0 48px rgba(var(--c),.6)}
 .card .pr{position:relative;margin-top:18px;font-size:15px;letter-spacing:.05em}.card .pr b{font-weight:500}
 .card p{position:relative;margin-top:16px;color:var(--ink2);flex:1}
 .card .lens{font-size:24px;color:rgb(var(--c))}
