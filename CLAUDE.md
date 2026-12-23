@@ -152,4 +152,4 @@ No free resources or lead magnet on the site for now; he will decide later. `/re
 - `/session/`, `/sprint/`, `/retainer/` are GENERATED into `src/offers/*.html` by the Claude project files' `venture-sites-2027/amw-mockups-v3.0/src/offers.py --live <this repo>` and rendered raw by `src/pages/<offer>.astro` (link previews `public/og/<offer>.jpg`). Don't hand-edit the html.
 - Each page's aurora runs only in its home card colour (Session aqua, Sprint lavender, Retainer green). The home offer cards each have a button to their page.
 - Apply goes to `/contact/` until the one Apply form is reviewed.
-- Name (Ashah, 23 Dec 2026): "Session", never "The Session" (cards, titles, pills, "See Session", "Session opens the loop."). The old `/session/apply/` and `/session/prep/` still redirect home.
+- Name (Ashah, 23 Dec 2026): "Session", never "The Session" (cards, titles, pills, buttons say "See the Session", "Session opens the loop."). The old `/session/apply/` and `/session/prep/` still redirect home.
