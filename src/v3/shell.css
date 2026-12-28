@@ -12,7 +12,7 @@ nav.v3n .mark{font:500 13px 'DM Sans';letter-spacing:.32em}nav .r{display:flex;g
 footer.v3f{padding:38px var(--pad) 50px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(246,241,231,.72)}
 footer.v3f .foot{display:flex;align-items:flex-end;justify-content:space-between;gap:34px}
 footer.v3f .fr{display:flex;flex-direction:column;align-items:flex-end;gap:40px}
-footer.v3f .fm{flex:1}
+footer.v3f .fm{flex:1;display:flex;flex-direction:column;gap:9px}footer .who{margin-top:8px;color:rgba(246,241,231,.6)}footer .mail{text-transform:none;letter-spacing:.06em;color:rgba(246,241,231,.6);transition:color .4s}footer .mail:hover{color:var(--aqua)}
 footer.v3f .ven{display:flex;gap:30px}
 footer.v3f .soc{display:flex;gap:18px}
 footer.v3f .v{font:500 12.5px/1 'DM Sans';letter-spacing:.2em;text-transform:uppercase;padding:6px 0;transition:filter .4s}
@@ -36,4 +36,4 @@ footer.v3f .soc svg{width:22px;height:22px}
 body.swell main,body.swell nav.v3n,body.swell footer.v3f{filter:blur(6px) brightness(1.25);opacity:.55}
 .lightwash{position:fixed;inset:0;z-index:35;pointer-events:none;opacity:0;transition:opacity .9s ease;background:radial-gradient(ellipse 80% 70% at 50% 55%,rgba(206,196,255,.62),rgba(169,150,255,.42) 32%,rgba(127,216,240,.26) 58%,rgba(111,227,166,.12) 78%,rgba(5,7,15,0) 100%)}
 body.swell .lightwash,body.arrive .lightwash{opacity:1}body.arrive .lightwash{transition:none}
-@media(max-width:700px){body.v3{--pad:22px;--gap:88px}nav.v3n{padding:18px 22px}nav.v3n .r .lnk{display:none}nav.v3n .mark{font-size:14px}footer.v3f .foot{flex-direction:column;align-items:center;gap:22px;text-align:center}footer.v3f .fm{flex:none}footer.v3f .fr{align-items:center;gap:32px}footer.v3f .ven{flex-direction:column;align-items:center;gap:12px}footer.v3f .v{font-size:13px}}
+@media(max-width:700px){body.v3{--pad:22px;--gap:88px}nav.v3n{padding:18px 22px}nav.v3n .r .lnk{display:none}nav.v3n .mark{font-size:14px}footer.v3f .foot{flex-direction:column;align-items:center;gap:22px;text-align:center}footer.v3f .fm{flex:none;align-items:center}footer.v3f .fr{align-items:center;gap:32px}footer.v3f .ven{flex-direction:column;align-items:center;gap:12px}footer.v3f .v{font-size:13px}}
